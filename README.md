@@ -1,63 +1,77 @@
-# 🚀 Getting started with Strapi
+# Company CMS
 
-Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
+Strapi 5 content API and admin application for the company website.
 
-### `develop`
+## Requirements
 
-Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
+- Node.js 22 or newer (use an LTS release supported by Strapi)
+- npm
+- SQLite for local development, or PostgreSQL for production
 
-```
-npm run develop
-# or
-yarn develop
-```
+## Local development
 
-### `start`
+1. Install the exact dependency tree from the lockfile:
 
-Start your Strapi application with autoReload disabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-start)
+   ```sh
+   npm ci
+   ```
 
-```
-npm run start
-# or
-yarn start
-```
+2. Create a local `.env` file and set the required secrets listed below.
+3. Start the CMS:
 
-### `build`
+   ```sh
+   npm run develop
+   ```
 
-Build your admin panel. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-build)
+The API is available at `http://localhost:1337/api`; the admin UI is at
+`http://localhost:1337/admin`.
 
-```
+## Environment configuration
+
+Set these values in deployment environments; do not commit real secrets:
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_KEYS` | Comma-separated Strapi application keys |
+| `ADMIN_JWT_SECRET` | Admin authentication secret |
+| `API_TOKEN_SALT` | API token hashing salt |
+| `TRANSFER_TOKEN_SALT` | Transfer token hashing salt |
+| `ENCRYPTION_KEY` | Strapi secret encryption key |
+| `JWT_SECRET` | Users & Permissions JWT secret |
+| `CLOUDINARY_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_KEY` | Cloudinary API key |
+| `CLOUDINARY_SECRET` | Cloudinary API secret |
+| `CORS_ORIGINS` | Comma-separated exact browser origins allowed to call the API; defaults to `http://localhost:3000` |
+
+For production, set `DATABASE_CLIENT=postgres` and configure the `DATABASE_*`
+variables (or `DATABASE_URL`) for the managed PostgreSQL instance.
+
+## API access
+
+The Public role is initialized at startup with read access to blog, service,
+and team-member APIs, and create-only access to contact messages. Public
+contact submissions are limited to five requests per IP per 15 minutes. The
+rate limiter is process-local; deployments with multiple instances should
+also enforce a shared limit at their ingress or gateway.
+
+Contact submissions require `name` (2–100 characters), `email` (up to 255
+characters), `subject` (3–150 characters), and `message` (10–2,000 characters).
+
+## Build and upgrade
+
+```sh
 npm run build
-# or
-yarn build
+npm run start
 ```
 
-## ⚙️ Deployment
+Use the Strapi upgrade helper for upgrades, then review and commit the package
+manifest and lockfile together:
 
-Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
-
+```sh
+npm run upgrade
 ```
-yarn strapi deploy
-```
 
-## 📚 Learn more
+## CI and dependency updates
 
-- [Resource center](https://strapi.io/resource-center) - Strapi resource center.
-- [Strapi documentation](https://docs.strapi.io) - Official Strapi documentation.
-- [Strapi tutorials](https://strapi.io/tutorials) - List of tutorials made by the core team and the community.
-- [Strapi blog](https://strapi.io/blog) - Official Strapi blog containing articles made by the Strapi team and the community.
-- [Changelog](https://strapi.io/changelog) - Find out about the Strapi product updates, new features and general improvements.
-
-Feel free to check out the [Strapi GitHub repository](https://github.com/strapi/strapi). Your feedback and contributions are welcome!
-
-## ✨ Community
-
-- [Discord](https://discord.strapi.io) - Come chat with the Strapi community including the core team.
-- [Forum](https://forum.strapi.io/) - Place to discuss, ask questions and find answers, show your Strapi project and get feedback or just talk with other Community members.
-- [Awesome Strapi](https://github.com/strapi/awesome-strapi) - A curated list of awesome things related to Strapi.
-
----
-
-<sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>
-# company-cms
-Strapi CMS project to hanlde backend
+GitHub Actions runs `npm ci` and builds the admin application on pushes and
+pull requests. Dependabot checks npm dependencies weekly.
